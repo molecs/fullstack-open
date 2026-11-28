@@ -47,15 +47,13 @@ const App = () => {
             }, 3000)
           })
           .catch(error => {
-            console.log(currentPerson);
             setMessage({
-              type: "error",
-              text: `Information of ${currentPerson.name}has already been removed from server`
+              type: 'error',
+              text: error.response.data.error
               })
               setTimeout(() => {
                 setMessage(null)
               }, 3000)
-            setPersons(persons.filter(person => person.id !== currentPerson.id))
           })
       }
       return
@@ -74,6 +72,16 @@ const App = () => {
         type: "success",
         text: `Added ${addedPerson.name}`
         })
+      setTimeout(() => {
+        setMessage(null)
+      }, 3000)
+    })
+    .catch(error => {
+      console.log(error.response.data.error)
+      setMessage({
+        type: 'error',
+        text: error.response.data.error
+      })
       setTimeout(() => {
         setMessage(null)
       }, 3000)
