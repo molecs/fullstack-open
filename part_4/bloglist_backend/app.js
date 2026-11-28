@@ -1,7 +1,7 @@
 const express = require('express')
 const mongoose = require('mongoose')
 const logger = require('./utils/logger')
-const { MONGODB_URI, PORT } = require('./utils/config')
+const { MONGODB_URI } = require('./utils/config')
 const middleware = require('./utils/middleware')
 const blogsRouter = require('./controllers/blogs')
 
