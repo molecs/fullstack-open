@@ -1,0 +1,24 @@
+### testikäyttäjä
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+  "username": "testi",
+  "name": "Testi",
+  "password": "1234"
+}
+
+### kirjaudu sisään
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "salasana"
+}
+
+### 
+GET http://localhost:3003/api/blogs
+
+### 
+GET http://localhost:3003/api/users
