@@ -1,0 +1,52 @@
+GET http://localhost:3003/api/users
+Content-Type: application/json
+
+###
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+  "username": "Login Testi",
+  "name": "Login Testi",
+  "password": "salaisuus"
+}
+
+###
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6IkxvZ2luIFRlc3RpIiwiaWQiOiI2YjBjNjU5YTI1OGE2NDQ5ODNmOWNhNDYiLCJpYXQiOjE3OTU5NzkxMzZ9.0n0ToO20siuSZyyrBiJT_PR-ZfRSUnvjNIiBCitppwU
+
+{
+  "title": "Testaamis blogiv2",
+  "author": "Testi Ukko",
+  "url": "https://testi.blogi.com/",
+  "likes": 12123
+}
+
+###
+DELETE http://localhost:3003/api/blogs/6b0c77ae85d567bda3d31870
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6IkxvZ2luIFRlc3RpIiwiaWQiOiI2YjBjNjU5YTI1OGE2NDQ5ODNmOWNhNDYiLCJpYXQiOjE3OTU5NzkxMzZ9.0n0ToO20siuSZyyrBiJT_PR-ZfRSUnvjNIiBCitppwU
+
+###
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+  "title": "Testaamis blogi",
+  "author": "Testi Ukko",
+  "url": "https://testi.blogi.com/",
+  "likes": 12123
+}
+
+###
+GET http://localhost:3003/api/blogs
+Content-Type: application/json
+
+###
+POST http://localhost:3003/api/login
+Content-Type: application/json
+
+{
+  "username": "Login Testi",
+  "password": "salaisuus"
+}

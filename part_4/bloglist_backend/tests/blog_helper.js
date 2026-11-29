@@ -1,4 +1,9 @@
+const supertest = require('supertest')
 const Blog = require('../models/blog')
+const User = require('../models/user')
+const bcrypt = require('bcrypt')
+const app = require('../app')
+const api = supertest(app)
 
 const initialBlogs = [
   {
@@ -26,6 +31,37 @@ const blogsInDb = async () => {
   return blogs.map(blog => blog.toJSON())
 }
 
+const usersInDb = async () => {
+  const users = await User.find({})
+  return users.map(user => user.toJSON())
+}
+
+const loginTestUser = async () => {
+  const testUser = {
+    username: 'Testi Login',
+    name: 'Testi Ukkeli',
+    password: 'salaisuus'
+  }
+  const saltRounds = 10
+  const passwordHash = await bcrypt.hash(testUser.password, saltRounds)
+
+  const user = new User ({
+    ...testUser,
+    passwordHash
+  })
+  await user.save()
+
+  const response = await api
+    .post('/api/login')
+    .send({ username: testUser.username, password: testUser.password })
+
+  return {
+    user,
+    token: response.body.token
+  }
+}
+
+
 module.exports = {
-  initialBlogs, blogsInDb
+  initialBlogs, blogsInDb, usersInDb, loginTestUser
 }
