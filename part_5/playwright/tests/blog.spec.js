@@ -1,6 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
 const { loginWith, createBlog } = require('./helper')
-const blog = require('../../../part_4/bloglist_backend/models/blog')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
