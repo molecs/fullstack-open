@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TextField, Button } from '@mui/material'
 
 const BlogForm = ({ createBlog }) => {
   const [title, setTitle] = useState('')
@@ -17,34 +18,35 @@ const BlogForm = ({ createBlog }) => {
     <div>
       <h2>create new</h2>
       <form onSubmit={addBlog}>
-        <div>
-          <label>
-            title:
-            <input type='text'
-              value={title}
-              onChange={({ target }) => setTitle(target.value)}
-            />
-          </label>
+        <div style={{ marginTop: 15 }}>
+          <TextField
+            label="title"
+            value={title}
+            style={{ width: 300 }}
+            onChange={({ target }) => setTitle(target.value)}
+          />
+        </div>
+        <div style={{ marginTop: 15 }}>
+          <TextField
+            label="author"
+            value={author}
+            style={{ width: 300 }}
+            onChange={({ target }) => setAuthor(target.value)}
+          />
+        </div>
+        <div style={{ marginTop: 15 }}>
+          <TextField
+            label="url"
+            value={url}
+            style={{ width: 300 }}
+            onChange={({ target }) => setUrl(target.value)}
+          />
         </div>
         <div>
-          <label>
-            author:
-            <input type='text'
-              value={author}
-              onChange={({ target }) => setAuthor(target.value)}
-            />
-          </label>
+          <Button type="submit" variant="contained" style={{ marginTop: 10 }}>
+              create
+          </Button>
         </div>
-        <div>
-          <label>
-            url:
-            <input type='text'
-              value={url}
-              onChange={({ target }) => setUrl(target.value)}
-            />
-          </label>
-        </div>
-        <button type="submit">create</button>
       </form>
     </div>
   )

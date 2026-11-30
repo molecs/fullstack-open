@@ -1,18 +1,21 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import {
+  Routes, Route, Link, useNavigate, useMatch
+} from 'react-router-dom'
 import loginService from './services/login'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import Notification from './components/Notification'
-import BlogForm from './components/BlogForm'
-import Togglable from './components/Togglable'
 import LoginForm from './components/LoginForm'
+import BlogForm from './components/BlogForm'
+import { Container, AppBar, Toolbar, Typography, Button } from '@mui/material'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
   const [notification, setNotification] = useState(null)
 
-  const blogFormRef = useRef()
+  const navigate = useNavigate()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -46,6 +49,7 @@ const App = () => {
       blogService.setToken(user.token)
       setUser(user)
       notice(`Welcome ${user.name}`)
+      navigate('/')
     } catch {
       notice('wrong credentials', 'error')
     }
@@ -56,6 +60,7 @@ const App = () => {
     window.localStorage.removeItem('loggedBlogUser')
     setUser(null)
     notice('logged out')
+    navigate('/')
   }
 
   const handleLike = async (blogObject) => {
@@ -78,6 +83,7 @@ const App = () => {
         await blogService.deleteBlog(blogObject.id)
         setBlogs(blogs.filter(blog => blog.id !== blogObject.id))
         notice('deleted blog')
+        navigate('/')
       } catch {
         notice('failed to delete blog', 'error')
       }
@@ -88,45 +94,84 @@ const App = () => {
     try {
       const blog = await blogService.createBlog(blogObject)
 
-      blogFormRef.current.toggleVisibility()
-
       setBlogs(blogs.concat({ ...blog, user }))
       notice(`a new blog ${blog.title} by ${blog.author} added`)
+      navigate('/')
     } catch {
       notice('Adding blog failed', 'error')
     }
   }
 
-  if (user === null) {
-    return (
-      <div>
-        <h2>Log in to application</h2>
-        <Notification notification={notification}/>
-        <LoginForm handleLogin={handleLogin}/>
-      </div>
-    )
-  }
-
   const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
 
+  const match = useMatch('/blogs/:id')
+  const blog = match
+    ? blogs.find(blog => blog.id === match.params.id)
+    : null
+
   return (
-    <div>
-      <h2>blogs</h2>
+    <Container>
+      <AppBar position="static">
+        <Toolbar>
+          <Typography variant="h5" style={{ flexGrow: 1 }}>
+            Blog App
+          </Typography>
+          <Button color="inherit" component={Link} to="/">
+            blogs
+          </Button>
+          {user && (
+            <Button color="inherit" component={Link} to="/create">
+              new blog
+            </Button>
+          )}
+          {user ? (
+            <Button color="inherit" onClick={handleLogout}>
+              logout
+            </Button>
+          ) : (
+            <Button color="inherit" component={Link} to="/login">
+              login
+            </Button>
+          )}
+        </Toolbar>
+      </AppBar>
       <Notification notification={notification}/>
-      <p>{user.name} logged in <button onClick={handleLogout}>logout</button></p>
-      <Togglable buttonLabel='create new blog' ref={blogFormRef}>
-        <BlogForm createBlog={addBlog}/>
-      </Togglable>
-      {sortedBlogs.map(blog =>
-        <Blog
-          key={blog.id}
-          blog={blog}
-          handleLike={handleLike}
-          handleDelete={handleDelete}
-          user={user}
-        />
-      )}
-    </div>
+      <Routes>
+        <Route path='/' element={
+          <div>
+            <h2>blogs</h2>
+            <ul>
+              {sortedBlogs.map(blog =>
+                <li key={blog.id}>
+                  <Link to={`/blogs/${blog.id}`}>
+                    {blog.title} by {blog.author}
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
+        }/>
+        <Route path='/blogs/:id' element={
+          <Blog
+            blog={blog}
+            handleLike={handleLike}
+            handleDelete={handleDelete}
+            user={user}
+          />
+        }/>
+        <Route path='/create' element={
+          <div>
+            <BlogForm createBlog={addBlog}/>
+          </div>
+        }/>
+        <Route path='login' element={
+          <div>
+            <h2>Log in to application</h2>
+            <LoginForm handleLogin={handleLogin}/>
+          </div>
+        }/>
+      </Routes>
+    </Container>
   )
 }
 

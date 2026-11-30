@@ -10,9 +10,9 @@ describe('BlogForm tests', () => {
 
     render(<BlogForm createBlog={mockCreateBlog}/>)
 
-    const inputTitle = screen.getByLabelText('title:')
-    const inputAuthor = screen.getByLabelText('author:')
-    const inputUrl = screen.getByLabelText('url:')
+    const inputTitle = screen.getByLabelText('title')
+    const inputAuthor = screen.getByLabelText('author')
+    const inputUrl = screen.getByLabelText('url')
     const createButton = screen.getByText('create')
 
     await user.type(inputTitle, 'Blogi Testi')
