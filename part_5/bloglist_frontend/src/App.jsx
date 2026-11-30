@@ -1,23 +1,23 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import loginService from './services/login'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import Notification from './components/Notification'
+import BlogForm from './components/BlogForm'
+import Togglable from './components/Togglable'
+import LoginForm from './components/LoginForm'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [username, setUsername] = useState('') 
-  const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [title, setTitle] = useState('') 
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
   const [notification, setNotification] = useState(null)
+
+  const blogFormRef = useRef()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
       setBlogs( blogs )
-    )  
+    )
   }, [])
 
   useEffect(() => {
@@ -28,17 +28,15 @@ const App = () => {
       blogService.setToken(user.token)
     }
   }, [])
-  
+
   const notice = (text, type = 'success') => {
-    setNotification({ text, type})
+    setNotification({ text, type })
     setTimeout(() => {
       setNotification(null)
     }, 3000)
   }
 
-  const handleLogin = async event => {
-    event.preventDefault()
-    
+  const handleLogin = async ({ username, password }) => {
     try {
       const user = await loginService.login({ username, password })
 
@@ -47,8 +45,6 @@ const App = () => {
       )
       blogService.setToken(user.token)
       setUser(user)
-      setUsername('')
-      setPassword('')
       notice(`Welcome ${user.name}`)
     } catch {
       notice('wrong credentials', 'error')
@@ -62,16 +58,39 @@ const App = () => {
     notice('logged out')
   }
 
-  const addBlog = async event => {
-    event.preventDefault()
-
+  const handleLike = async (blogObject) => {
     try {
-      const blog = await blogService.createBlog({ title, author, url })
+      const blog = {
+        ...blogObject,
+        likes: blogObject.likes + 1,
+        user: blogObject.user.id,
+      }
+      const updatedBlog = await blogService.updateBlog(blogObject.id, blog)
+      setBlogs(blogs.map(b => b.id === updatedBlog.id ? { ...updatedBlog, user: blogObject.user } : b))
+    } catch {
+      notice('failed to add a like', 'error')
+    }
+  }
 
-      setBlogs(blogs.concat(blog))
-      setTitle('')
-      setAuthor('')
-      setUrl('')
+  const handleDelete = async (blogObject) => {
+    if (window.confirm(`Delete blog ${blogObject.title} by ${blogObject.author}`)) {
+      try {
+        await blogService.deleteBlog(blogObject.id)
+        setBlogs(blogs.filter(blog => blog.id !== blogObject.id))
+        notice('deleted blog')
+      } catch {
+        notice('failed to delete blog', 'error')
+      }
+    }
+  }
+
+  const addBlog = async (blogObject) => {
+    try {
+      const blog = await blogService.createBlog(blogObject)
+
+      blogFormRef.current.toggleVisibility()
+
+      setBlogs(blogs.concat({ ...blog, user }))
       notice(`a new blog ${blog.title} by ${blog.author} added`)
     } catch {
       notice('Adding blog failed', 'error')
@@ -83,27 +102,7 @@ const App = () => {
       <div>
         <h2>Log in to application</h2>
         <Notification notification={notification}/>
-        <form onSubmit={handleLogin}>
-          <div>
-            <label>
-              username
-              <input type="text"
-               value={username} 
-               onChange={({ target }) => setUsername(target.value)}
-               />
-            </label>
-          </div>
-          <div>
-            <label>
-              password
-              <input type="password"
-               value={password} 
-               onChange={({ target }) => setPassword(target.value)}
-               />
-            </label>
-          </div>
-          <button type="submit">login</button>
-        </form>
+        <LoginForm handleLogin={handleLogin}/>
       </div>
     )
   }
@@ -113,39 +112,17 @@ const App = () => {
       <h2>blogs</h2>
       <Notification notification={notification}/>
       <p>{user.name} logged in <button onClick={handleLogout}>logout</button></p>
-      <h2>create new</h2>
-      <form onSubmit={addBlog}>
-        <div>
-          <label>
-            title:
-            <input type='text'
-            value={title}
-            onChange={({ target }) => setTitle(target.value)}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            author:
-            <input type='text'
-            value={author}
-            onChange={({ target }) => setAuthor(target.value)}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            url:
-            <input type='text'
-            value={url}
-            onChange={({ target }) => setUrl(target.value)}
-            />
-          </label>
-        </div>
-        <button type="submit">create</button>
-      </form>
+      <Togglable buttonLabel='create new blog' ref={blogFormRef}>
+        <BlogForm createBlog={addBlog}/>
+      </Togglable>
       {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+        <Blog
+          key={blog.id}
+          blog={blog}
+          handleLike={handleLike}
+          handleDelete={handleDelete}
+          user={user}
+        />
       )}
     </div>
   )
